@@ -1,0 +1,93 @@
+{% extends "inicio.html" %}
+{% load static %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto p-6"> <h1 class="text-3xl font-bold mb-6 text-center text-gray-800">📋 Lista de Alquileres</h1>
+    
+    <div class="relative mb-6">
+        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+            <i class="fa-solid fa-search text-gray-400"></i>
+        </div>
+        <input type="text" id="buscador" placeholder="Buscar por cliente, celular o fecha..." 
+            class="pl-10 p-3 border border-gray-300 rounded-lg w-full shadow-sm focus:ring-2 focus:ring-blue-500 outline-none">
+    </div>
+
+    <div class="overflow-x-auto rounded-lg shadow-lg">
+        <table class="w-full border-collapse bg-white">
+            <thead class="bg-blue-600 text-white uppercase text-sm leading-normal">
+                <tr>
+                    <th class="p-3 text-left">Cliente</th>
+                    <th class="p-3 text-left">Celular</th>
+                    <th class="p-3 text-left">Fecha</th>
+                    <th class="p-3 text-left">Total</th>
+                    <th class="p-3 text-center">Estado Pago</th> 
+                    <th class="p-3 text-center">Acciones</th>
+                    <th class="p-3 text-center">¿Devuelto?</th>
+                </tr>
+            </thead>
+            <tbody id="tablaAlquileres" class="text-gray-600 text-sm font-light">
+                {% for alquiler in alquileres %}
+                <tr class="border-b border-gray-200 hover:bg-gray-100 transition duration-150">
+                    <td class="p-3 font-medium text-gray-900">{{ alquiler.nombre }}</td>
+                    <td class="p-3">{{ alquiler.celular }}</td>
+                    <td class="p-3">{{ alquiler.fecha|date:"d/m/Y" }}</td> 
+                    <td class="p-3 font-bold">S/ {{ alquiler.total }}</td>
+                    
+                    <td class="p-3 text-center">
+                        {% if alquiler.resta > 0 %}
+                            <span class="bg-red-100 text-red-600 py-1 px-3 rounded-full text-xs font-bold">Debe: S/ {{ alquiler.resta }}
+                            </span>
+                        {% else %}
+                            <span class="bg-green-100 text-green-600 py-1 px-3 rounded-full text-xs font-bold">
+                                <i class="fa-solid fa-check"></i> Pagado
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td class="p-3 text-center flex justify-center gap-2">
+                        <a href="{% url 'detalle_alquiler' alquiler.id %}" title="Ver Detalle"
+                           class="bg-blue-500 text-white w-8 h-8 flex items-center justify-center rounded hover:bg-blue-600 transition">
+                            <i class="fa-solid fa-eye"></i>
+                        </a>
+
+                        <a href="{% url 'editar_alquiler' alquiler.id %}" title="Editar" 
+                            class="bg-yellow-400 text-white w-8 h-8 flex items-center justify-center rounded hover:bg-yellow-500 transition">
+                            <i class="fa-solid fa-pen"></i>
+                        </a>
+                    </td>
+                    <td class="p-3 text-center">
+                        <div class="flex justify-center gap-3">
+                            
+                            <a href="{% url 'cambiar_estado' alquiler.id 'DEVUELTO' %}" 
+                            onclick="return confirm('¿Confirmar que el cliente devolvió todo correctamente? El registro pasará al historial.')"
+                            title="Devolución Correcta"
+                            class="bg-green-500 text-white w-8 h-8 flex items-center justify-center rounded hover:bg-green-600 transition">
+                                <i class="fa-solid fa-check"></i>
+                            </a>
+
+                            <a href="{% url 'cambiar_estado' alquiler.id 'PROBLEMA' %}" 
+                            onclick="return confirm('¿Marcar como NO DEVUELTO? Esto quedará registrado en el historial como incidente.')"
+                            title="No Devolvió / Problema"
+                            class="bg-red-500 text-white w-8 h-8 flex items-center justify-center rounded hover:bg-red-700 transition">
+                                <i class="fa-solid fa-xmark"></i>
+                            </a>
+
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center p-6 text-gray-500 bg-gray-50">
+                        <i class="fa-regular fa-folder-open text-3xl mb-2 block"></i>
+                        No se encontraron alquileres registrados.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="{% static 'js/busqueda_tr.js' %}"></script>
+
+{% endblock %}

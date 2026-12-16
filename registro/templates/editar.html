@@ -1,0 +1,289 @@
+{% extends "inicio.html" %}
+{% load static %}
+
+{% block content %}
+
+<form method="post" action="{% url 'editar_alquiler' cliente.id %}" class="max-w-6xl mx-auto px-4 pb-20 mt-6">
+    {% csrf_token %}
+
+    <div class="flex flex-wrap gap-4 items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6">
+        <h1 class="text-xl font-bold text-gray-700 flex items-center gap-2">
+            <i class="fa-solid fa-pen-to-square text-yellow-500"></i> Editando Alquiler #{{ cliente.id }}
+        </h1>
+        <a href="{% url 'listar_alquileres' %}" class="text-gray-500 hover:text-gray-700 font-medium text-sm flex items-center gap-1">
+            <i class="fa-solid fa-arrow-left"></i> Cancelar y Volver
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <div class="lg:col-span-2 space-y-6">
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2 border-b pb-2">
+                    <i class="fa-regular fa-user text-blue-500"></i> Datos del Cliente
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Nombre Completo</label>
+                        <input type="text" name="nombre" value="{{ cliente.nombre }}" class="w-full p-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition font-medium">
+                    </div>
+                    <!-- <div>
+                        <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">DNI / Identificación</label>
+                        <input type="text" name="dni" value="{{ cliente.dni|default:'' }}" class="w-full p-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
+                    </div> -->
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Celular</label>
+                        <input type="text" name="celular" value="{{ cliente.celular }}" class="w-full p-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Fecha Registro</label>
+                        <input type="date" name="fecha" value="{{ fecha_registro_fmt }}" class="w-full p-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
+                    </div>
+                </div>
+            </div>
+
+            <div id="disfracesContainer" class="space-y-4">
+                
+                {% for a in alquileres %}
+                <div class="relative bg-white p-5 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition duration-200 border-l-4 border-l-blue-500 animate-fade-in-up">
+                    
+                    <button type="button" class="eliminarBtnExistente absolute top-4 right-4 text-gray-400 hover:text-red-500 transition p-1" title="Eliminar este disfraz">
+                        <i class="fa-solid fa-trash-can fa-lg"></i>
+                    </button>
+
+                    <h3 class="text-sm font-bold text-gray-400 uppercase mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-shirt"></i> Disfraz Registrado
+                    </h3>
+
+                    <div class="grid grid-cols-2 md:grid-cols-12 gap-4 items-start">
+                        
+                        <div class="col-span-2 md:col-span-5">
+                            <label class="block text-xs font-bold text-gray-600 mb-1">Nombre del Disfraz</label>
+                            <input type="text" name="disfraz[]" value="{{ a.disfraz }}" class="w-full p-2 bg-gray-50 border border-gray-300 rounded focus:border-blue-500 outline-none text-sm font-medium">
+                        </div>
+
+                        <div class="col-span-1 md:col-span-2">
+                            <label class="block text-xs font-bold text-gray-600 mb-1">Talla</label>
+                            <select name="talla[]" class="w-full p-2 bg-gray-50 border border-gray-300 rounded focus:border-blue-500 outline-none text-sm">
+                                <option value="" {% if not a.talla %}selected{% endif %}>-</option>
+                                
+                                <option value="4" {% if a.talla == '4' %}selected{% endif %}>4</option>
+                                <option value="6" {% if a.talla == '6' %}selected{% endif %}>6</option>
+                                <option value="8" {% if a.talla == '8' %}selected{% endif %}>8</option>
+                                <option value="10" {% if a.talla == '10' %}selected{% endif %}>10</option>
+                                <option value="12" {% if a.talla == '12' %}selected{% endif %}>12</option>
+                                <option value="14" {% if a.talla == '14' %}selected{% endif %}>14</option>
+                                <option value="16" {% if a.talla == '16' %}selected{% endif %}>16</option>
+                                <option value="S" {% if a.talla == 'S' %}selected{% endif %}>S</option>
+                                <option value="M" {% if a.talla == 'M' %}selected{% endif %}>M</option>
+                                <option value="L" {% if a.talla == 'L' %}selected{% endif %}>L</option>
+                                
+                                {% if a.talla and a.talla not in "4,6,8,10,12,14,16,S,M,L" %}
+                                    <option value="{{ a.talla }}" selected>{{ a.talla }}</option>
+                                {% endif %}
+                            </select>
+                        </div>
+
+                        <div class="col-span-1 md:col-span-2">
+                            <label class="block text-xs font-bold text-gray-600 mb-1">Sexo</label>
+                            <select name="genero[]" class="w-full p-2 bg-gray-50 border border-gray-300 rounded focus:border-blue-500 outline-none text-sm">
+                                <option value="" {% if not a.genero %}selected{% endif %}>-</option>
+                                <option value="H" {% if a.genero == 'H' %}selected{% endif %}>Hombre</option>
+                                <option value="M" {% if a.genero == 'M' %}selected{% endif %}>Mujer</option>
+                            </select>
+                        </div>
+
+                        <div class="col-span-2 md:col-span-3">
+                            <label class="block text-xs font-bold text-gray-600 mb-1">Estado</label>
+                            <select name="estado[]" class="w-full p-2 bg-gray-50 border border-gray-300 rounded focus:border-blue-500 outline-none text-sm">
+                                <option value="" {% if not a.estado %}selected{% endif %}>-</option>
+                                <option value="S" {% if a.estado == 'S' %}selected{% endif %}>Separado</option>
+                                <option value="E" {% if a.estado == 'E' %}selected{% endif %}>Entregado</option>
+                            </select>
+
+                        </div>
+
+                        <div class="col-span-1 md:col-span-2">
+                            <label class="block text-xs font-bold text-gray-600 mb-1">Cant.</label>
+                            <input type="number" name="cantidad[]" value="{{ a.cantidad }}" class="w-full p-2 bg-gray-50 border border-gray-300 rounded focus:border-blue-500 outline-none text-sm text-center">
+                        </div>
+
+                        <div class="col-span-1 md:col-span-3">
+                            <label class="block text-xs font-bold text-gray-600 mb-1">Precio Unit.</label>
+                            <div class="relative">
+                                <span class="absolute left-2 top-2 text-gray-400 text-xs">S/</span>
+                                <input type="number" step="0.01" name="precio[]" value="{{ a.precio|stringformat:'.2f' }}" class="w-full pl-6 p-2 bg-gray-50 border border-gray-300 rounded focus:border-blue-500 outline-none text-sm font-bold text-gray-700">
+                            </div>
+                        </div>
+
+                        <div class="col-span-2 md:col-span-3">
+                            <label class="block text-xs font-bold text-gray-600 mb-1">Fecha Entrega</label>
+                            <input type="date" name="fecha_entrega[]" value="{{ a.fecha_entrega|date:'Y-m-d' }}" class="w-full p-2 bg-gray-50 border border-gray-300 rounded focus:border-blue-500 outline-none text-sm">
+                        </div>
+
+                        <div class="col-span-2 md:col-span-4">
+                            <label class="block text-xs font-bold text-gray-600 mb-1">Observaciones</label>
+                            <input type="text" name="observaciones[]" value="{{ a.observaciones }}" class="w-full p-2 bg-gray-50 border border-gray-300 rounded focus:border-blue-500 outline-none text-sm">
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+            </div>
+
+            <button type="button" id="addDisfrazBtn" class="w-full border-2 border-dashed border-blue-300 text-blue-600 font-semibold p-4 rounded-xl hover:bg-blue-50 hover:border-blue-500 transition duration-200 flex flex-col items-center justify-center gap-1 group">
+                <i class="fa-solid fa-circle-plus text-2xl group-hover:scale-110 transition-transform"></i>
+                <span>Añadir Otro Disfraz</span>
+            </button>
+
+        </div>
+
+        <div class="lg:col-span-1">
+            <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200 sticky top-4">
+                <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2 border-b pb-2">
+                    <i class="fa-solid fa-receipt text-green-500"></i> Resumen de Pago
+                </h2>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase">Total a Pagar</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-2 text-gray-400">S/</span>
+                            <input type="number" id="total" step="0.01" name="total" value="{{ cliente.total|stringformat:'.2f' }}" class="w-full pl-8 p-3 text-xl font-bold text-gray-800 bg-gray-50 border border-gray-300 rounded-lg focus:border-green-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase">A cuenta</label>
+                            <div class="relative">
+                                <span class="absolute left-2 top-2 text-gray-400 text-sm">S/</span>
+                                <input type="number" id="a_cuenta" step="0.01" name="a_cuenta" value="{{ cliente.a_cuenta|stringformat:'.2f' }}" class="w-full pl-6 p-2 bg-white border border-gray-300 rounded focus:ring-1 focus:ring-green-500 outline-none text-green-700 font-semibold">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase">Resta</label>
+                            <div class="relative">
+                                <span class="absolute left-2 top-2 text-gray-400 text-sm">S/</span>
+                                <input type="number" id="resta" step="0.01" name="resta" value="{{ cliente.resta|stringformat:'.2f' }}" class="w-full pl-6 p-2 bg-red-50 border border-red-200 rounded text-red-600 font-bold outline-none" readonly>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="border-gray-100">
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Tipo de Garantía</label>
+                        <select id="tipo_garantia" name="tipo_garantia" class="w-full p-2 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm" onchange="actualizarCamposGarantia()">
+                            <option value="" {% if not cliente.tipo_garantia %}selected{% endif %}>-</option>
+                            
+                            <option value="dni" {% if cliente.tipo_garantia == 'dni' %}selected{% endif %}>Dejan DNI</option>
+                            <option value="garantia" {% if cliente.tipo_garantia == 'garantia' %}selected{% endif %}>Garantía Monetaria</option>
+                            <option value="otros" {% if cliente.tipo_garantia == 'otros' %}selected{% endif %}>Otro Documento</option>
+                        </select>
+                    </div>
+
+                    <div id="campo_garantia_monto" class="{% if cliente.tipo_garantia != 'garantia' %}hidden{% endif %} mt-3">
+                        <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Monto Garantía</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-2 text-gray-400">S/</span>
+                            <input type="number" step="0.01" id="monto_garantia" name="monto_garantia" value="{{ cliente.monto_garantia|default:'' }}" class="w-full pl-8 p-2 border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div id="campo_garantia_otros" class="{% if cliente.tipo_garantia != 'otros' %}hidden{% endif %} mt-3">
+                        <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Detalle Garantía</label>
+                        <input type="text" id="otro_garantia" name="otro_garantia" value="{{ cliente.otro_garantia|default:'' }}" class="w-full p-2 border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 outline-none" placeholder="Ej: Licencia de conducir...">
+                    </div>
+
+                    <button type="submit" class="w-full bg-yellow-500 text-white font-bold py-3 rounded-xl shadow-lg hover:bg-yellow-600 hover:shadow-xl transition transform active:scale-95 mt-4 flex justify-center items-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i> GUARDAR CAMBIOS
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <template id="disfrazTemplate">
+        <div class="relative bg-white p-5 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition duration-200 border-l-4 border-l-blue-500 animate-fade-in-up">
+            
+            <button type="button" class="eliminarBtn absolute top-4 right-4 text-gray-400 hover:text-red-500 transition p-1">
+                <i class="fa-solid fa-trash-can fa-lg"></i>
+            </button>
+
+            <h3 class="text-sm font-bold text-gray-400 uppercase mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-shirt"></i> Nuevo Disfraz
+            </h3>
+
+            <div class="grid grid-cols-2 md:grid-cols-12 gap-4 items-start">
+                <div class="col-span-2 md:col-span-5">
+                    <label class="block text-xs font-bold text-gray-600 mb-1">Nombre del Disfraz</label>
+                    <input type="text" name="disfraz[]" placeholder="Ej: Spiderman" class="w-full p-2 bg-gray-50 border border-gray-300 rounded focus:border-blue-500 outline-none text-sm font-medium">
+                </div>
+                <div class="col-span-1 md:col-span-2">
+                    <label class="block text-xs font-bold text-gray-600 mb-1">Talla</label>
+                    <select name="talla[]" class="w-full p-2 bg-gray-50 border border-gray-300 rounded focus:border-blue-500 outline-none text-sm">
+                        <option value="" selected>-</option>
+                        <option value="4">4</option><option value="6">6</option><option value="8">8</option>
+                        <option value="10">10</option><option value="12">12</option><option value="14">14</option>
+                        <option value="16">16</option><option value="S">S</option><option value="M">M</option><option value="L">L</option>
+                    </select>
+                </div>
+                <div class="col-span-1 md:col-span-2">
+                    <label class="block text-xs font-bold text-gray-600 mb-1">Sexo</label>
+                    <select name="genero[]" class="w-full p-2 bg-gray-50 border border-gray-300 rounded focus:border-blue-500 outline-none text-sm">
+                        <option value="" selected>-</option>
+                        <option value="H">Hombre</option><option value="M">Mujer</option>
+                    </select>
+                </div>
+                <div class="col-span-2 md:col-span-3">
+                     <label class="block text-xs font-bold text-gray-600 mb-1">Estado</label>
+                    <select name="estado[]" class="w-full p-2 bg-gray-50 border border-gray-300 rounded focus:border-blue-500 outline-none text-sm">
+                        <option value="S" selected>Separado</option>
+                        <option value="E">Entregado</option>
+                    </select>
+                </div>
+                <div class="col-span-1 md:col-span-2">
+                     <label class="block text-xs font-bold text-gray-600 mb-1">Cant.</label>
+                    <input type="number" name="cantidad[]" value="1" class="w-full p-2 bg-gray-50 border border-gray-300 rounded focus:border-blue-500 outline-none text-sm text-center">
+                </div>
+                <div class="col-span-1 md:col-span-3">
+                     <label class="block text-xs font-bold text-gray-600 mb-1">Precio Unit.</label>
+                    <div class="relative">
+                        <span class="absolute left-2 top-2 text-gray-400 text-xs">S/</span>
+                        <input type="number" step="0.01" name="precio[]" placeholder="0.00" class="w-full pl-6 p-2 bg-gray-50 border border-gray-300 rounded focus:border-blue-500 outline-none text-sm font-bold text-gray-700">
+                    </div>
+                </div>
+                <div class="col-span-2 md:col-span-3">
+                    <label class="block text-xs font-bold text-gray-600 mb-1">Fecha Entrega</label>
+                    <input type="date" name="fecha_entrega[]" class="w-full p-2 bg-gray-50 border border-gray-300 rounded focus:border-blue-500 outline-none text-sm">
+                </div>
+                <div class="col-span-2 md:col-span-4">
+                    <label class="block text-xs font-bold text-gray-600 mb-1">Observaciones</label>
+                    <input type="text" name="observaciones[]" placeholder="..." class="w-full p-2 bg-gray-50 border border-gray-300 rounded focus:border-blue-500 outline-none text-sm">
+                </div>
+            </div>
+        </div>
+    </template>
+
+</form>
+
+<script src="{% static 'js/añadir_y_eliminar_editar_registros.js' %}"></script>
+<script src="{% static 'js/calcresta.js' %}"></script>
+<script src="{% static 'js/inputopciongarantia.js' %}"></script>
+<script src="{% static 'js/actualizarCamposGarantia.js' %}"></script>
+
+<style>
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in-up {
+        animation: fadeInUp 0.3s ease-out forwards;
+    }
+</style>
+
+{% endblock %}
