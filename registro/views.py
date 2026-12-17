@@ -3,10 +3,12 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from .models import Cliente, Alquiler
 from django.db import transaction
-
+from decimal import Decimal
 from django.db.models import Sum, Count
 from django.utils import timezone
 from datetime import timedelta
+from django.views.decorators.http import require_POST
+
 
 # Create your views here.
 
@@ -22,9 +24,9 @@ def registrar_alquiler(request):
         celular = request.POST.get('celular')
 
         #Seccion de pagos
-        a_cuenta = request.POST.get('a_cuenta')
-        resta = request.POST.get('resta')
-        total = request.POST.get('total')
+        a_cuenta = Decimal(request.POST.get('a_cuenta') or '0')
+        total = Decimal(request.POST.get('total') or '0')
+        resta = total - a_cuenta
         tipo_garantia = request.POST.get('tipo_garantia')
         monto_garantia = request.POST.get('monto_garantia')
         otro_garantia = request.POST.get('otro_garantia')
@@ -103,7 +105,7 @@ def listar_alquileres(request):
     return render(request, 'lista.html', {'alquileres': alquileres})
 
 
-
+@require_POST
 def cambiar_estado_alquiler(request, id, nuevo_estado):
     cliente = get_object_or_404(Cliente, id=id)
     
@@ -141,9 +143,10 @@ def editar_alquiler(request, id):
             celular = request.POST.get('celular')
             
             # Payments
-            a_cuenta = request.POST.get('a_cuenta')
-            resta = request.POST.get('resta')
-            total = request.POST.get('total')
+            a_cuenta = Decimal(request.POST.get('a_cuenta') or '0')
+            total = Decimal(request.POST.get('total') or '0')
+            resta = total - a_cuenta
+
             
             # Warranty
             tipo_garantia = request.POST.get('tipo_garantia')
@@ -176,9 +179,9 @@ def editar_alquiler(request, id):
                 cliente.nombre = nombre
                 cliente.celular = celular
                 
-                cliente.a_cuenta = a_cuenta or 0
-                cliente.resta = resta or 0
-                cliente.total = total or 0
+                cliente.a_cuenta = a_cuenta
+                cliente.resta = resta
+                cliente.total = total
                 
                 cliente.tipo_garantia = tipo_garantia if tipo_garantia else None
                 if cliente.tipo_garantia == 'garantia':

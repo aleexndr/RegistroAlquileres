@@ -90,8 +90,8 @@
                             <label class="block text-xs font-bold text-gray-600 mb-1">Sexo</label>
                             <select name="genero[]" class="w-full p-2 bg-gray-50 border border-gray-300 rounded focus:border-blue-500 outline-none text-sm">
                                 <option value="" {% if not a.genero %}selected{% endif %}>-</option>
-                                <option value="H" {% if a.genero == 'H' %}selected{% endif %}>Hombre</option>
-                                <option value="M" {% if a.genero == 'M' %}selected{% endif %}>Mujer</option>
+                                <option value="Hombre" {% if a.genero == 'Hombre' or a.genero == 'H' %}selected{% endif %}>Hombre</option>
+                                <option value="Mujer" {% if a.genero == 'Mujer' or a.genero == 'M' %}selected{% endif %}>Mujer</option>
                             </select>
                         </div>
 
@@ -236,7 +236,8 @@
                     <label class="block text-xs font-bold text-gray-600 mb-1">Sexo</label>
                     <select name="genero[]" class="w-full p-2 bg-gray-50 border border-gray-300 rounded focus:border-blue-500 outline-none text-sm">
                         <option value="" selected>-</option>
-                        <option value="H">Hombre</option><option value="M">Mujer</option>
+                        <option value="Hombre">Hombre</option>
+                        <option value="Mujer">Mujer</option>
                     </select>
                 </div>
                 <div class="col-span-2 md:col-span-3">

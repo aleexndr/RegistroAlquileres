@@ -57,27 +57,28 @@
                     </td>
                     <td class="p-3 text-center">
                         <div class="flex justify-center gap-3">
-                            
-                            <a href="{% url 'cambiar_estado' alquiler.id 'DEVUELTO' %}" 
-                            onclick="return confirm('¿Confirmar que el cliente devolvió todo correctamente? El registro pasará al historial.')"
-                            title="Devolución Correcta"
-                            class="bg-green-500 text-white w-8 h-8 flex items-center justify-center rounded hover:bg-green-600 transition">
-                                <i class="fa-solid fa-check"></i>
-                            </a>
-
-                            <a href="{% url 'cambiar_estado' alquiler.id 'PROBLEMA' %}" 
-                            onclick="return confirm('¿Marcar como NO DEVUELTO? Esto quedará registrado en el historial como incidente.')"
-                            title="No Devolvió / Problema"
-                            class="bg-red-500 text-white w-8 h-8 flex items-center justify-center rounded hover:bg-red-700 transition">
-                                <i class="fa-solid fa-xmark"></i>
-                            </a>
-
+                            <form method="post" action="{% url 'cambiar_estado' alquiler.id 'DEVUELTO' %}"
+                                  onsubmit="return confirm('¿Confirmar que el cliente devolvió todo correctamente? El registro pasará al historial.')">
+                                {% csrf_token %}
+                                <button type="submit" title="Devolución Correcta"
+                                        class="bg-green-500 text-white w-8 h-8 flex items-center justify-center rounded hover:bg-green-600 transition">
+                                    <i class="fa-solid fa-check"></i>
+                                </button>
+                            </form>
+                            <form method="post" action="{% url 'cambiar_estado' alquiler.id 'PROBLEMA' %}"
+                                  onsubmit="return confirm('¿Marcar como NO DEVUELTO? Esto quedará registrado en el historial como incidente.')">
+                                {% csrf_token %}
+                                <button type="submit" title="No Devolvió / Problema"
+                                        class="bg-red-500 text-white w-8 h-8 flex items-center justify-center rounded hover:bg-red-700 transition">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </form>
                         </div>
                     </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="6" class="text-center p-6 text-gray-500 bg-gray-50">
+                    <td colspan="7" class="text-center p-6 text-gray-500 bg-gray-50">
                         <i class="fa-regular fa-folder-open text-3xl mb-2 block"></i>
                         No se encontraron alquileres registrados.
                     </td>
