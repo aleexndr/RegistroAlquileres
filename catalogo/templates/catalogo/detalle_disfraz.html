@@ -1,0 +1,182 @@
+{% extends "catalogo/base_catalogo.html" %}
+
+{% block content %}
+<a href="{% url 'catalogo:ver_catalogo' %}" class="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-blue-600 mb-4">
+    <i class="fa-solid fa-arrow-left"></i> Volver al catálogo
+</a>
+
+<div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+    <div class="grid grid-cols-1 md:grid-cols-2">
+        <!-- Imagen / Info -->
+        <div class="bg-gray-100 min-h-[220px] flex items-center justify-center">
+            {% if disfraz.imagen %}
+                <img src="{{ disfraz.imagen.url }}" alt="{{ disfraz.nombre }}" class="w-full h-full object-cover max-h-96">
+            {% else %}
+                <i class="fa-solid fa-masks-theater text-6xl text-gray-300"></i>
+            {% endif %}
+        </div>
+
+        <!-- Selector + Formulario -->
+        <div class="p-6">
+            <span class="text-xs font-bold uppercase text-blue-600">{{ disfraz.categoria.nombre }}</span>
+            <h1 class="text-2xl font-bold text-gray-900 mt-0.5">{{ disfraz.nombre }}</h1>
+            {% if disfraz.descripcion %}
+                <p class="text-sm text-gray-500 mt-1">{{ disfraz.descripcion }}</p>
+            {% endif %}
+
+            <div class="mt-4 flex items-center justify-between bg-gray-50 p-3 rounded-xl border border-gray-200">
+                <span class="text-2xl font-extrabold text-gray-900" id="precioMostrar">S/ {{ disfraz.precio_base }}</span>
+                <span id="badgeStock" class="text-xs font-bold px-3 py-1 rounded-full bg-gray-200 text-gray-600">
+                    Selecciona opción
+                </span>
+            </div>
+
+            <form method="post" action="{% url 'catalogo:crear_prereserva' %}" class="mt-5 space-y-4">
+                {% csrf_token %}
+                <input type="hidden" name="variante_id" id="varianteIdInput">
+
+                <!-- Selectores dinámicos (se ocultan si es talla única sin colores) -->
+                <div id="bloqueColor" class="hidden">
+                    <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Color / Estilo</label>
+                    <select id="selectColor" class="w-full p-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500"></select>
+                </div>
+
+                <div id="bloqueTalla" class="hidden">
+                    <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Talla</label>
+                    <select id="selectTalla" class="w-full p-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500"></select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Cantidad</label>
+                        <input type="number" name="cantidad" id="inputCantidad" value="1" min="1" required
+                               class="w-full p-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm text-center font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Fecha de recojo</label>
+                        <input type="date" name="fecha_entrega" value="{{ hoy }}" min="{{ hoy }}" required
+                               class="w-full p-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm">
+                    </div>
+                </div>
+
+                <hr class="border-gray-200">
+                <p class="text-xs font-bold uppercase text-gray-500">Tus datos para generar el ticket</p>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Nombre completo</label>
+                    <input type="text" name="nombre" required placeholder="Ej: María López"
+                           class="w-full p-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Celular (WhatsApp)</label>
+                    <input type="tel" name="celular" required placeholder="999888777"
+                           class="w-full p-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Observación (opcional)</label>
+                    <input type="text" name="observaciones" placeholder="Ej: Lo recojo a las 5 pm"
+                           class="w-full p-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <button type="submit" id="btnSeparar"
+                        class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl shadow hover:bg-blue-700 transition disabled:bg-gray-300 disabled:cursor-not-allowed">
+                    <i class="fa-solid fa-lock mr-1"></i> Separar por 20 min y ver Yape
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{{ variantes_data|json_script:"variantes-data" }}
+
+<script>
+    const variantes = JSON.parse(document.getElementById('variantes-data').textContent);
+    const bloqueColor = document.getElementById('bloqueColor');
+    const bloqueTalla = document.getElementById('bloqueTalla');
+    const selectColor = document.getElementById('selectColor');
+    const selectTalla = document.getElementById('selectTalla');
+    const varianteIdInput = document.getElementById('varianteIdInput');
+    const badgeStock = document.getElementById('badgeStock');
+    const precioMostrar = document.getElementById('precioMostrar');
+    const inputCantidad = document.getElementById('inputCantidad');
+    const btnSeparar = document.getElementById('btnSeparar');
+
+    const coloresUnicos = [...new Set(variantes.map(v => v.color).filter(c => c !== ''))];
+    const tieneTallas = variantes.some(v => v.talla !== 'U');
+
+    function actualizarEstado(variante) {
+        if (!variante) {
+            varianteIdInput.value = '';
+            badgeStock.textContent = 'No disponible';
+            badgeStock.className = 'text-xs font-bold px-3 py-1 rounded-full bg-red-100 text-red-700';
+            btnSeparar.disabled = true;
+            return;
+        }
+        varianteIdInput.value = variante.id;
+        precioMostrar.textContent = 'S/ ' + variante.precio.toFixed(2);
+        if (variante.disponible > 0) {
+            badgeStock.textContent = `Disponible: ${variante.disponible}`;
+            badgeStock.className = 'text-xs font-bold px-3 py-1 rounded-full bg-green-100 text-green-700';
+            inputCantidad.max = variante.disponible;
+            if (parseInt(inputCantidad.value) > variante.disponible) {
+                inputCantidad.value = variante.disponible;
+            }
+            btnSeparar.disabled = false;
+        } else {
+            badgeStock.textContent = 'Agotado';
+            badgeStock.className = 'text-xs font-bold px-3 py-1 rounded-full bg-red-100 text-red-700';
+            btnSeparar.disabled = true;
+        }
+    }
+
+    function cargarTallasParaColor(colorElegido) {
+        const filtradas = variantes.filter(v => (colorElegido === null || v.color === colorElegido));
+        selectTalla.innerHTML = '';
+        filtradas.forEach(v => {
+            const opt = document.createElement('option');
+            opt.value = v.id;
+            const labelGenero = v.genero !== 'Unisex' ? ` (${v.genero})` : '';
+            const labelStock = v.disponible > 0 ? ` — Disp: ${v.disponible}` : ' — Agotado';
+            opt.textContent = `Talla ${v.talla}${labelGenero}${labelStock}`;
+            selectTalla.appendChild(opt);
+        });
+        const actual = filtradas.find(v => String(v.id) === selectTalla.value) || filtradas[0];
+        actualizarEstado(actual);
+    }
+
+    // Inicialización según tipo de disfraz (Túnicas vs Animalitos vs Otros)
+    if (coloresUnicos.length > 0) {
+        bloqueColor.classList.remove('hidden');
+        coloresUnicos.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c;
+            opt.textContent = c;
+            selectColor.appendChild(opt);
+        });
+        if (tieneTallas) {
+            bloqueTalla.classList.remove('hidden');
+            selectColor.addEventListener('change', () => cargarTallasParaColor(selectColor.value));
+            selectTalla.addEventListener('change', () => {
+                actualizarEstado(variantes.find(v => String(v.id) === selectTalla.value));
+            });
+            cargarTallasParaColor(coloresUnicos[0]);
+        } else {
+            selectColor.addEventListener('change', () => {
+                actualizarEstado(variantes.find(v => v.color === selectColor.value));
+            });
+            actualizarEstado(variantes.find(v => v.color === coloresUnicos[0]));
+        }
+    } else if (tieneTallas) {
+        bloqueTalla.classList.remove('hidden');
+        selectTalla.addEventListener('change', () => {
+            actualizarEstado(variantes.find(v => String(v.id) === selectTalla.value));
+        });
+        cargarTallasParaColor(null);
+    } else {
+        // Caso Cabezas de Animalitos (talla única "U", sin selector)
+        actualizarEstado(variantes[0]);
+    }
+</script>
+{% endblock %}
